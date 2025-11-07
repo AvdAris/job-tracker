@@ -19,8 +19,6 @@ services:
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: password
       BASE_URL: http://localhost:8080
-      GOOGLE_CLIENT_ID: your_google_client_id
-      GOOGLE_CLIENT_SECRET: your_google_client_secret
     ports:
       - "8080:8080"
     depends_on:
