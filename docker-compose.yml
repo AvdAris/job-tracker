@@ -12,9 +12,12 @@ services:
       - db_data:/var/lib/postgresql/data
 
   backend:
-    build: ./app
+    build: 
+      context: ./app
+      dockerfile: dockerfile.dev
     container_name: job-tracker-app
     environment:
+      SPRING_PROFILES_ACTIVE: dev
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/jobtracker
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: password
@@ -27,6 +30,8 @@ services:
   frontend:
     build: ./frontend
     container_name: job-tracker-frontend
+    environment:
+      VUE_APP_ENV: dev
     ports:
       - "3000:80"
     depends_on:
