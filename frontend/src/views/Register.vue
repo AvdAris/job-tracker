@@ -41,7 +41,12 @@ const handleRegister = async () => {
       })
     })
 
+    email.value = ''
+    password.value = ''
+    userName.value = ''
+
     router.push('/login')
+
   } catch (err) {
     console.error('Registration failed:', err)
 
@@ -54,6 +59,7 @@ const handleRegister = async () => {
     }
   }
 }
+
 </script>
 
 

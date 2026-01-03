@@ -30,7 +30,7 @@ const handleLogin = async () => {
   errorMessage.value = ''
 
   try {
-    await apiFetch('/api/auth/login', {
+    const data = await apiFetch('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({
         email: email.value,
@@ -38,7 +38,12 @@ const handleLogin = async () => {
       })
     })
 
+
+    localStorage.setItem("token", data.token)
+    localStorage.setItem("user", JSON.stringify(data.user))
+
     router.push('/applications')
+
   } catch (err) {
     console.error('Login failed:', err)
 
@@ -48,10 +53,10 @@ const handleLogin = async () => {
       errorMessage.value = 'Network error. Please try again later.'
     } else {
       errorMessage.value = 'Login failed. Please try again.'
-  }
-
+    }
   }
 }
+
 </script>
 
 
