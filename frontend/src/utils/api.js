@@ -1,17 +1,12 @@
-const ENV = process.env.VUE_APP_ENV;
-
-const API_BASE_URL =
-  ENV === 'prod'
-    ? 'https://job-tracker.eu-north-1.elasticbeanstalk.com'
-    : 'http://backend:8080';  
-
 export async function apiFetch(path, options = {}) {
-  const url = `${API_BASE_URL}${path}`;
+  const url = path;
+
+  const token = localStorage.getItem("token");
 
   const finalOptions = {
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
     ...options,
@@ -23,6 +18,10 @@ export async function apiFetch(path, options = {}) {
 
     if ((res.status === 401 || res.status === 403) && currentPath !== '/login') {
       console.warn(`Unauthorized (${res.status}) – redirecting to /login`);
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
       window.location.href = '/login';
       return;
     }
