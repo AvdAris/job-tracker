@@ -122,13 +122,21 @@ async function loadApplications() {
 }
 
 async function loadUser() {
+  const token = localStorage.getItem("token")
+  if (!token) {
+    return router.push('/login')
+  }
+
   try {
     user.value = await apiFetch('/api/auth/me')
   } catch (err) {
     console.error('Error fetching user info:', err)
-    setTimeout(() => router.push('/login'), 1500)
+    localStorage.removeItem("token")
+    localStorage.removeItem("user")
+    setTimeout(() => router.push('/login'), 300)
   }
 }
+
 
 async function addApplication() {
   try {
@@ -158,16 +166,14 @@ async function deleteApplication(id) {
   }
 }
 
-async function logout() {
-  try {
-    await apiFetch('/api/auth/logout', { method: 'POST' })
-    applications.value = []
-    router.push('/login')
-  } catch (err) {
-    console.error('Error logging out:', err)
-    showError('Failed to log out. Please try again.')
-  }
+function logout() {
+  localStorage.removeItem("token")
+  localStorage.removeItem("user")
+
+  applications.value = []
+  router.push('/login')
 }
+
 
 function resetForm() {
   newApp.value = {

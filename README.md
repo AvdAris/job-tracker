@@ -1,16 +1,19 @@
 # Job Tracker App
 
-A full-stack job-application tracker built with **Spring Boot** (backend) and **Vue 3** (frontend), deployed via Docker.  
-Users can register, log in (session-based authentication), and manage their own job applications.  
-Each user only sees and manages **their own** data.
+A full-stack job-application tracker built with Spring Boot (backend) and Vue 3 (frontend).
+Supports local development via Docker Compose *and* a production deployment on AWS.
 
+
+## Live Demo
+
+[https://dunaev3nl6k6w.cloudfront.net/login](https://dunaev3nl6k6w.cloudfront.net/login)
 
 ## 🚀 Features
 
-- Register and log in securely (session-based authentication)
+- User registration and login (email + password → JWT based)
 - Manage your personal job applications list
 - Add, edit, delete, and view job applications easily
-- Automatically store application dates and notes
+- Store application dates and notes
 - Fully responsive, clean UI
 - Each user’s data is isolated and protected
 
@@ -18,44 +21,49 @@ Each user only sees and manages **their own** data.
 ## 🧰 Tech Stack & Structure
 
 **Frontend (Vue 3)**
-- Composition API, Vue Router, Fetch API (with credentials)
+- Composition API, Vue Router
 - Scoped CSS for component styling
 - Located under `/frontend`
 
 **Backend (Spring Boot 3)**
-- Spring Security (session-based), Spring Data JPA, Hibernate
+- Spring Security, Spring Data JPA, Hibernate, JWT for stateless authentication
 - BCrypt password hashing
 - Located under `/app`
 
-**Infrastructure**
-- PostgreSQL (main DB), H2 (testing)
+**Deployment (production)**:
+- AWS Elastic Beanstalk (Spring Boot backend)  
+- AWS RDS (PostgreSQL)  
+- AWS S3 + CloudFront (serving built frontend assets)
+
+**Local development & testing**:
 - Docker & Docker Compose for full-stack environment
-- Nginx reverse proxy for serving the frontend
+- PostgreSQL (main DB), H2 (testing)
+- Nginx reverse proxy for serving the frontend 
 
+## 📦 Getting Started (Local Development)
 
-## 📦 Getting Started
+This section describes how to run the application **locally** using Docker Compose.
+The production deployment is hosted separately and does not require these steps.
 
 ### Prerequisites
 - Docker & Docker Compose installed
-- No local Java, Node.js, or PostgreSQL setup required — everything runs in Docker.
+- No local Java, Node.js, or PostgreSQL setup required — everything runs in Docker
 
+### Run the application locally
 
-### Run App (Docker)
 ```bash
 git clone https://github.com/AvdAris/job-tracker.git
 cd job-tracker
 docker compose up --build
 ```
 
-Access URLs:
-- Frontend → **https://localhost:3000**
-- Backend API (proxied through Nginx) → **/api/...**
-
+Access URL: **https://localhost:3000**
 
 ## ✅ Testing
 
 ### Run All Tests
 ```bash
+cd app
 ./mvnw test
 ```
 
@@ -96,42 +104,49 @@ Access URLs:
 
 ## 🔐 Authentication
 
-- Users authenticate via **email + password** at `/api/auth/login`.
-- Spring Security uses **session-based authentication** with secure cookies (`JSESSIONID`).
-- Session persists automatically across page reloads via `credentials: 'include'` in frontend fetch calls.
-- Unauthorized users are redirected to `/login`.
+Authentication is implemented using **stateless JWT (JSON Web Token)** authentication.
+
+### Authentication Flow
+
+1. A user registers or logs in using email and password.
+2. Credentials are validated by the backend.
+3. On successful authentication, the backend issues a signed JWT.
+4. The frontend includes the JWT in the `Authorization` header for all subsequent API requests.
+5. Protected endpoints validate the token and authorize access based on the authenticated user.
+
+### Security Notes
+
+- Passwords are securely hashed using **BCrypt**.
+- Authentication is **stateless** — no server-side session is stored.
+- All protected endpoints require a valid JWT.
+
 
 
 ## 🚀 Future Improvements
 
-- **Frontend:**
-  - Replace basic HTML table with a modern data table component (e.g. Vuetify `v-data-table`) supporting pagination, sorting, and filtering.
-  - Add smoother redirect behavior when session expires (optional UX enhancement).
+### Frontend
+- Replace the basic HTML table with a modern data table component supporting pagination, sorting, and filtering.
+- Improve UX around authentication state (e.g. graceful handling of expired tokens).
+- Add advanced filtering and search across job applications.
 
-- **Backend:**
- - Implement email verification and password reset functionality, and explore adding OAuth login options (e.g. Google, GitHub).
-  - Add rate limiting to protect authentication endpoints.
-  - Allow users to record upcoming interview dates and automatically receive reminders or email notifications when they approach.
+### Backend
+- Implement email verification and password reset functionality.
+- Add optional OAuth login providers (e.g. Google, GitHub).
+- Introduce rate limiting for authentication and public endpoints.
+- Allow users to record upcoming interview dates and trigger reminder notifications (email or in-app).
 
-- **Testing:**
-  - Expand unit and integration test coverage (target: 100%).
-  - Add test containers for integration testing against PostgreSQL.
+### Testing
+- Expand unit and integration test coverage.
+- Add Testcontainers for integration testing against PostgreSQL.
 
-- **Security & DevOps:**
-  - Enforce HTTPS cookies and secure session handling in production.
-  - Add GitHub Actions workflow for CI/CD (automated build and tests).
+### DevOps & Infrastructure
+- Add a GitHub Actions CI/CD pipeline to:
+  - build and test the backend and frontend
+  - deploy the backend to AWS Elastic Beanstalk
+  - upload frontend build artifacts to S3 and invalidate CloudFront cache
+- Improve environment configuration management and secrets handling for production.
 
 
-
-## 👥 Contributing
-
-Contributions are welcome.  
-To contribute:
-
-1. Fork the repository
-2. Create a new feature branch
-3. Ensure tests pass (`./mvnw test`)
-4. Open a pull request
 
 
 ## 👤 Author
