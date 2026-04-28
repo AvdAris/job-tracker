@@ -4,9 +4,6 @@ A full-stack job-application tracker built with Spring Boot (backend) and Vue 3 
 Supports local development via Docker Compose *and* a production deployment on AWS.
 
 
-## Live Demo
-
-[https://dunaev3nl6k6w.cloudfront.net/login](https://dunaev3nl6k6w.cloudfront.net/login)
 
 ## 🚀 Features
 
